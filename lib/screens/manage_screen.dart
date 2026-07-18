@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../models/models.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
+import '../widgets/sf_icons.dart';
 import 'habit_edit_sheet.dart';
 
 class ManageScreen extends StatelessWidget {
@@ -17,8 +18,8 @@ class ManageScreen extends StatelessWidget {
 
     return Scaffold(
       floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: SFColors.success,
-        foregroundColor: Colors.black87,
+        backgroundColor: SFColors.ink,
+        foregroundColor: Colors.white,
         onPressed: () => showHabitEditSheet(context),
         icon: const Icon(Icons.add_rounded),
         label:
@@ -101,9 +102,7 @@ class _HabitTile extends StatelessWidget {
               color: color.withOpacity(0.18),
               border: Border.all(color: color.withOpacity(0.4)),
             ),
-            child: Center(
-                child:
-                    Text(habit.emoji, style: const TextStyle(fontSize: 18))),
+            child: Icon(sfIcon(habit.emoji), size: 19, color: color),
           ),
           title: Text(habit.name,
               style:
@@ -121,7 +120,7 @@ class _HabitTile extends StatelessWidget {
                 const TextStyle(color: SFColors.textSecondary, fontSize: 11.5),
           ),
           trailing: PopupMenuButton<String>(
-            color: SFColors.cardElevated,
+            color: SFColors.card,
             icon: const Icon(Icons.more_vert_rounded,
                 color: SFColors.textSecondary),
             onSelected: (v) async {

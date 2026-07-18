@@ -36,34 +36,48 @@ class _TodayScreenState extends State<TodayScreen> {
     final streak = app.userStats.currentStreak;
     final isToday = dateKey(_selected) == dateKey(DateTime.now());
 
+    // Sleep habit powers the "Bedtime & Wakeup" hero card.
+    Habit? sleep;
+    for (final h in app.activeHabits) {
+      if (h.id == 'seed_01') sleep = h;
+    }
+
     return Scaffold(
-      floatingActionButton: FloatingActionButton(
-        backgroundColor: SFColors.success,
-        foregroundColor: Colors.black87,
-        onPressed: () => _showQuickAdd(context),
-        child: const Icon(Icons.add_rounded, size: 30),
-      ),
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
               child: Row(
                 children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: SFColors.card,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                          color: SFColors.lavender.withOpacity(0.6),
+                          width: 1.6),
+                    ),
+                    child: const Icon(Icons.local_fire_department_rounded,
+                        color: SFColors.streakFire, size: 22),
+                  ),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('$_greeting 👋',
+                        Text(_greeting,
                             style: const TextStyle(
-                                color: SFColors.textSecondary, fontSize: 14)),
-                        const SizedBox(height: 2),
-                        Text(
-                          DateFormat('EEEE, d MMMM').format(_selected),
-                          style: const TextStyle(
-                              fontSize: 22, fontWeight: FontWeight.w800),
-                        ),
+                                color: SFColors.lavender,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w700)),
+                        const SizedBox(height: 1),
+                        const Text("Today's Habit",
+                            style: TextStyle(
+                                fontSize: 24, fontWeight: FontWeight.w800)),
                       ],
                     ),
                   ),
@@ -72,14 +86,13 @@ class _TodayScreenState extends State<TodayScreen> {
                     active: streak > 0,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 8),
+                          horizontal: 13, vertical: 9),
                       decoration: BoxDecoration(
                         color: SFColors.card,
-                        borderRadius: BorderRadius.circular(30),
-                        border: Border.all(
-                            color: SFColors.streakFire.withOpacity(0.5)),
+                        shape: BoxShape.circle,
+                        border: Border.all(color: SFColors.border),
                       ),
-                      child: StreakFlame(streak: streak, fontSize: 16),
+                      child: StreakFlame(streak: streak, fontSize: 14),
                     ),
                   ),
                 ],
@@ -90,58 +103,70 @@ class _TodayScreenState extends State<TodayScreen> {
               selected: _selected,
               onSelect: (d) => setState(() => _selected = d),
             ),
-            const SizedBox(height: 10),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Row(
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.only(top: 12, bottom: 96),
                 children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                  if (sleep != null)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+                      child: _BedtimeHero(habit: sleep),
+                    ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
+                    child: Row(
                       children: [
-                        Text(
-                          isToday
-                              ? '${app.stats.completedCount(_selected)} of ${habits.length} done'
-                              : DateFormat('d MMM').format(_selected) +
-                                  ' · ${app.stats.completedCount(_selected)}/${habits.length}',
-                          style: const TextStyle(
-                              fontWeight: FontWeight.w700, fontSize: 13.5),
+                        Expanded(
+                          child: Text(
+                            isToday
+                                ? "Today's Schedule"
+                                : DateFormat('EEEE, d MMM').format(_selected),
+                            style: const TextStyle(
+                                fontSize: 18, fontWeight: FontWeight.w800),
+                          ),
                         ),
-                        const SizedBox(height: 6),
-                        LiquidBar(value: ratio, color: SFColors.success),
+                        Text(
+                          '${app.stats.completedCount(_selected)} of ${habits.length}',
+                          style: const TextStyle(
+                              color: SFColors.textSecondary,
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700),
+                        ),
+                        const SizedBox(width: 8),
+                        ProgressRing(
+                          value: ratio,
+                          color: SFColors.success,
+                          size: 34,
+                          stroke: 3.5,
+                          center: Text('${(ratio * 100).round()}',
+                              style: const TextStyle(
+                                  fontSize: 9.5, fontWeight: FontWeight.w800)),
+                        ),
                       ],
                     ),
                   ),
-                  const SizedBox(width: 14),
-                  ProgressRing(
-                    value: ratio,
-                    color: SFColors.success,
-                    size: 46,
-                    stroke: 4.5,
-                    center: Text('${(ratio * 100).round()}%',
-                        style: const TextStyle(
-                            fontSize: 11, fontWeight: FontWeight.w800)),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 4),
-            Expanded(
-              child: habits.isEmpty
-                  ? const Center(
-                      child: Text('No habits yet — tap + to add one',
-                          style: TextStyle(color: SFColors.textSecondary)))
-                  : ListView.builder(
-                      padding: const EdgeInsets.only(top: 8, bottom: 96),
-                      itemCount: habits.length,
-                      itemBuilder: (context, i) => Entrance(
+                  if (habits.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.only(top: 60),
+                      child: Center(
+                          child: Text('No habits yet — tap + to add one',
+                              style:
+                                  TextStyle(color: SFColors.textSecondary))),
+                    )
+                  else
+                    ...List.generate(
+                      habits.length,
+                      (i) => Entrance(
                         delayMs: 50 * i,
                         child: HabitCard(
-                            key: ValueKey('${habits[i].id}_${dateKey(_selected)}'),
+                            key: ValueKey(
+                                '${habits[i].id}_${dateKey(_selected)}'),
                             habit: habits[i],
                             day: _selected),
                       ),
                     ),
+                ],
+              ),
             ),
           ],
         ),
@@ -149,88 +174,70 @@ class _TodayScreenState extends State<TodayScreen> {
     );
   }
 
-  void _showQuickAdd(BuildContext context) {
-    final app = context.read<AppState>();
-    showModalBottomSheet(
-      context: context,
-      builder: (sheetCtx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SizedBox(height: 12),
-            ListTile(
-              leading: const Icon(Icons.flag_rounded, color: SFColors.success),
-              title: const Text('New habit'),
-              subtitle: const Text('Add a habit or 30-day challenge',
-                  style: TextStyle(color: SFColors.textSecondary, fontSize: 12)),
-              onTap: () {
-                Navigator.pop(sheetCtx);
-                showHabitEditSheet(context);
-              },
-            ),
-            ListTile(
-              leading:
-                  const Icon(Icons.edit_note_rounded, color: SFColors.info),
-              title: const Text('Note for today'),
-              subtitle: const Text('A quick journal line for this day',
-                  style: TextStyle(color: SFColors.textSecondary, fontSize: 12)),
-              onTap: () {
-                Navigator.pop(sheetCtx);
-                _showDayNote(context, app);
-              },
-            ),
-            const SizedBox(height: 12),
-          ],
-        ),
-      ),
-    );
-  }
+}
 
-  void _showDayNote(BuildContext context, AppState app) {
-    final controller = TextEditingController(text: app.dayNote(_selected));
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      builder: (sheetCtx) => Padding(
-        padding: EdgeInsets.only(
-            left: 24,
-            right: 24,
-            top: 20,
-            bottom: MediaQuery.of(sheetCtx).viewInsets.bottom + 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Note · ${DateFormat('EEE, d MMM').format(_selected)}',
-                style:
-                    const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-            const SizedBox(height: 12),
-            TextField(
-              controller: controller,
-              maxLines: 4,
-              autofocus: true,
-              decoration: InputDecoration(
-                hintText: 'How did today go?',
-                filled: true,
-                fillColor: SFColors.card,
-                border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide.none),
-              ),
-            ),
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                onPressed: () {
-                  app.setDayNote(_selected, controller.text.trim());
-                  Navigator.pop(sheetCtx);
-                },
-                child: const Text('Save'),
-              ),
-            ),
-          ],
+/// Dark hero card promoting the bedtime routine, like the prototype's
+/// "Bedtime & Wakeup" banner. "Set Now" opens the sleep habit's editor.
+class _BedtimeHero extends StatelessWidget {
+  final Habit habit;
+
+  const _BedtimeHero({required this.habit});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        gradient: const LinearGradient(
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+          colors: [Color(0xFF23211F), Color(0xFF4A453F)],
         ),
+        boxShadow: const [
+          BoxShadow(
+              color: Color(0x22141E1E), blurRadius: 16, offset: Offset(0, 6)),
+        ],
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Bedtime & Wakeup',
+                    style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800)),
+                const SizedBox(height: 5),
+                const Text(
+                  'Schedule the reminder to go to bed early and wake up calmly.',
+                  style: TextStyle(color: Colors.white70, fontSize: 12),
+                ),
+                const SizedBox(height: 12),
+                GestureDetector(
+                  onTap: () => showHabitEditSheet(context, habit: habit),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 18, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(30),
+                    ),
+                    child: const Text('Set Now',
+                        style: TextStyle(
+                            color: SFColors.ink,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w800)),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          const Icon(Icons.bedtime_rounded, color: Colors.white70, size: 42),
+        ],
       ),
     );
   }
@@ -284,18 +291,10 @@ class _DateStripState extends State<_DateStrip> {
               margin: const EdgeInsets.symmetric(horizontal: 3),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(16),
-                gradient: isSelected
-                    ? const LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [SFColors.success, Color(0xFF00A886)])
+                color: isSelected ? SFColors.ink : Colors.transparent,
+                border: isToday && !isSelected
+                    ? Border.all(color: SFColors.ink.withOpacity(0.4))
                     : null,
-                color: isSelected ? null : SFColors.card,
-                border: Border.all(
-                  color: isToday && !isSelected
-                      ? SFColors.success.withOpacity(0.6)
-                      : SFColors.border.withOpacity(0.6),
-                ),
               ),
               child: Opacity(
                 opacity: isFuture ? 0.35 : 1,
@@ -303,24 +302,24 @@ class _DateStripState extends State<_DateStrip> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      DateFormat('E').format(d).substring(0, 2),
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: isSelected
-                            ? Colors.black87
-                            : SFColors.textSecondary,
-                      ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
                       '${d.day}',
                       style: TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.w800,
                         color: isSelected
-                            ? Colors.black87
+                            ? Colors.white
                             : SFColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      DateFormat('E').format(d).substring(0, 3),
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w600,
+                        color: isSelected
+                            ? Colors.white70
+                            : SFColors.textSecondary,
                       ),
                     ),
                   ],

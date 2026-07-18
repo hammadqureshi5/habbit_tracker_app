@@ -7,6 +7,7 @@ import '../models/models.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/sf_icons.dart';
 
 class WeekScreen extends StatefulWidget {
   const WeekScreen({super.key});
@@ -118,14 +119,14 @@ class _WeekScreenState extends State<WeekScreen> {
                                     fontSize: 11,
                                     fontWeight: FontWeight.w700,
                                     color: isToday
-                                        ? SFColors.success
+                                        ? SFColors.ink
                                         : SFColors.textSecondary)),
                             Text('${d.day}',
                                 style: TextStyle(
                                     fontSize: 12,
-                                    fontWeight: FontWeight.w700,
+                                    fontWeight: FontWeight.w900,
                                     color: isToday
-                                        ? SFColors.success
+                                        ? SFColors.ink
                                         : SFColors.textPrimary)),
                           ],
                         ),
@@ -156,8 +157,8 @@ class _WeekScreenState extends State<WeekScreen> {
                               width: 84,
                               child: Row(
                                 children: [
-                                  Text(habit.emoji,
-                                      style: const TextStyle(fontSize: 16)),
+                                  Icon(sfIcon(habit.emoji),
+                                      size: 15, color: color),
                                   const SizedBox(width: 6),
                                   Expanded(
                                     child: Text(
@@ -233,20 +234,20 @@ class _WeekCell extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(9),
           color: future
-              ? SFColors.cardElevated.withOpacity(0.35)
+              ? SFColors.border.withOpacity(0.45)
               : done
-                  ? SFColors.success
-                  : SFColors.danger.withOpacity(0.16),
+                  ? SFColors.mintDeep
+                  : SFColors.danger.withOpacity(0.12),
           border: Border.all(
             color: future
                 ? Colors.transparent
                 : done
-                    ? SFColors.success
-                    : SFColors.danger.withOpacity(0.45),
+                    ? SFColors.mintDeep
+                    : SFColors.danger.withOpacity(0.40),
           ),
         ),
         child: done
-            ? const Icon(Icons.check_rounded, size: 18, color: Colors.black87)
+            ? const Icon(Icons.check_rounded, size: 18, color: Colors.white)
             : null,
       ),
     );

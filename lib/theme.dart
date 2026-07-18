@@ -1,114 +1,114 @@
 import 'package:flutter/material.dart';
 
-/// StreakForge design system - "Dark Premium" palette.
+/// StreakForge design system — "Cozy Light" palette.
+/// White surfaces, black (ink) as the primary accent, mint for completion.
+/// Spec: claude.ai/design ui_kits/streakforge (FLUTTER_HANDOFF.md).
 class SFColors {
-  static const background = Color(0xFF0D1117);
-  static const card = Color(0xFF161B22);
-  static const cardElevated = Color(0xFF30363D);
-  static const cardAlt = Color(0xFF1C2128);
-  static const border = Color(0xFF30363D);
-  static const textPrimary = Color(0xFFE6EDF3);
-  static const textSecondary = Color(0xFF8B949E);
-  static const success = Color(0xFF00D4AA);
-  static const warning = Color(0xFFFFD93D);
-  static const danger = Color(0xFFFF6B6B);
-  static const info = Color(0xFF4D96FF);
-  static const streakFire = Color(0xFFFF6B35);
-  static const gold = Color(0xFFFFC53D);
+  // ---- Surfaces ----
+  static const background = Color(0xFFF5F4F1); // warm off-white app bg
+  static const card = Color(0xFFFFFFFF); // cards, inputs
+  static const cardElevated = Color(0xFFE5F0EA); // mintCard: completed/highlight
+  static const cardAlt = Color(0xFFFFFFFF); // bottom sheets / nav bar
+  static const border = Color(0xFFECEAE6); // hairline dividers, borders
 
-  /// Accent palette assigned to habits.
+  // ---- Text + ink (black is the accent) ----
+  static const textPrimary = Color(0xFF1B1B1B);
+  static const textSecondary = Color(0xFF9B9B9B);
+  static const ink = Color(0xFF1B1B1B); // black CTAs, active nav, selected chips
+  static const inkSoft = Color(0xFF3A3A3A); // secondary emphasis text
+
+  // ---- Accents ----
+  static const mint = Color(0xFFA9E3C5); // soft completed fill
+  static const mintDeep = Color(0xFF7CCFA6); // check circles
+  static const success = Color(0xFF3EC13B); // vivid stats green (bars/rings)
+  static const warning = Color(0xFFE6A700); // amber, readable on white
+  static const danger = Color(0xFFFF6B6B);
+  static const info = Color(0xFF6BA4E0); // detail bars, water blue
+  static const streakFire = Color(0xFFFF6B35);
+  static const gold = Color(0xFFE0A82B);
+  static const pink = Color(0xFFF3C9CE);
+  static const lavender = Color(0xFFB18AE0); // greeting / name accent
+
+  /// Accent palette assigned to habits — pastel-deep so it reads on white.
   static const habitPalette = <Color>[
-    success, info, streakFire, Color(0xFFB180F0), warning,
-    Color(0xFF3DDC97), Color(0xFFFF8FA3), Color(0xFF64DFDF),
-    Color(0xFFFFA94D), Color(0xFF9DB4FF),
+    mintDeep, info, streakFire, Color(0xFFB18AE0), warning,
+    success, Color(0xFFE58BA0), Color(0xFF5BC8C8),
+    Color(0xFFDF9A4D), Color(0xFF8FA5E5),
   ];
 }
 
-ThemeData buildDarkTheme() {
-  final base = ThemeData.dark(useMaterial3: true);
+ThemeData buildLightTheme() {
+  final base = ThemeData.light(useMaterial3: true);
   return base.copyWith(
     scaffoldBackgroundColor: SFColors.background,
-    colorScheme: const ColorScheme.dark(
-      primary: SFColors.success,
-      secondary: SFColors.info,
+    colorScheme: const ColorScheme.light(
+      primary: SFColors.ink,
+      onPrimary: Colors.white,
+      secondary: SFColors.mintDeep,
       surface: SFColors.card,
       error: SFColors.danger,
-      onPrimary: Color(0xFF06251F),
       onSurface: SFColors.textPrimary,
     ),
-    textTheme: base.textTheme.apply(
-      bodyColor: SFColors.textPrimary,
-      displayColor: SFColors.textPrimary,
-    ),
+    textTheme: base.textTheme
+        .apply(
+          bodyColor: SFColors.textPrimary,
+          displayColor: SFColors.textPrimary,
+          fontFamily: 'Fraunces',
+        ),
     cardColor: SFColors.card,
     dividerColor: SFColors.border,
     splashFactory: InkRipple.splashFactory,
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        backgroundColor: SFColors.ink,
+        foregroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+        textStyle: const TextStyle(
+            fontFamily: 'Fraunces', fontWeight: FontWeight.w700),
+      ),
+    ),
     snackBarTheme: const SnackBarThemeData(
-      backgroundColor: SFColors.cardElevated,
-      contentTextStyle: TextStyle(color: SFColors.textPrimary),
+      backgroundColor: SFColors.ink,
+      contentTextStyle: TextStyle(color: Colors.white, fontFamily: 'Fraunces'),
       behavior: SnackBarBehavior.floating,
     ),
     bottomSheetTheme: const BottomSheetThemeData(
-      backgroundColor: SFColors.cardAlt,
+      backgroundColor: SFColors.background,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
     ),
     dialogTheme: DialogThemeData(
-      backgroundColor: SFColors.cardAlt,
+      backgroundColor: SFColors.card,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
     ),
     pageTransitionsTheme: const PageTransitionsTheme(builders: {
       TargetPlatform.android: FadeUpwardsPageTransitionsBuilder(),
     }),
+  ).copyWith(
+    typography: Typography.material2021(platform: TargetPlatform.android),
   );
 }
 
-ThemeData buildLightTheme() {
-  final base = ThemeData.light(useMaterial3: true);
-  return base.copyWith(
-    scaffoldBackgroundColor: const Color(0xFFF4F6FA),
-    colorScheme: const ColorScheme.light(
-      primary: Color(0xFF00A886),
-      secondary: SFColors.info,
-      surface: Colors.white,
-      error: SFColors.danger,
-    ),
-    cardColor: Colors.white,
-    pageTransitionsTheme: const PageTransitionsTheme(builders: {
-      TargetPlatform.android: FadeUpwardsPageTransitionsBuilder(),
-    }),
-  );
-}
-
-/// Glassmorphism card decoration used across the app.
+/// Card decoration used across the app: white surface, hairline border,
+/// soft shadow. [elevated] switches to the mint highlight surface used for
+/// completed / featured cards; [tint] blends a hint of the habit color in.
 BoxDecoration glassCard(BuildContext context,
-    {Color? tint, double radius = 20, bool elevated = false}) {
-  final dark = Theme.of(context).brightness == Brightness.dark;
-  final surface = dark
-      ? (elevated ? SFColors.cardElevated : SFColors.card)
-      : Colors.white;
+    {Color? tint, double radius = 18, bool elevated = false}) {
+  final surface = elevated ? SFColors.cardElevated : SFColors.card;
   return BoxDecoration(
     borderRadius: BorderRadius.circular(radius),
-    gradient: LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: [
-        (tint ?? surface).withOpacity(dark ? 0.16 : 0.10),
-        surface.withOpacity(dark ? 0.92 : 1.0),
-      ],
-    ),
-    border: Border.all(
-      color: (tint ?? SFColors.border).withOpacity(dark ? 0.35 : 0.20),
-      width: 1,
-    ),
-    boxShadow: [
+    color: tint == null
+        ? surface
+        : Color.alphaBlend(tint.withOpacity(elevated ? 0.08 : 0.04), surface),
+    border: Border.all(color: SFColors.border),
+    boxShadow: const [
       BoxShadow(
-        color: Colors.black.withOpacity(dark ? 0.35 : 0.08),
+        color: Color(0x11141E1E),
         blurRadius: 14,
-        offset: const Offset(0, 6),
+        offset: Offset(0, 4),
       ),
     ],
   );

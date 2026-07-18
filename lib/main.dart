@@ -16,7 +16,7 @@ Future<void> main() async {
 
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
-    statusBarIconBrightness: Brightness.light,
+    statusBarIconBrightness: Brightness.dark,
   ));
 
   runApp(const StreakForgeApp());
@@ -48,15 +48,11 @@ class _StreakForgeAppState extends State<StreakForgeApp> {
         ChangeNotifierProvider<AppState>.value(value: _app),
         ChangeNotifierProvider<SettingsState>.value(value: _settings),
       ],
-      child: Consumer<SettingsState>(
-        builder: (context, settings, _) => MaterialApp(
-          title: 'StreakForge',
-          debugShowCheckedModeBanner: false,
-          themeMode: settings.themeMode,
-          theme: buildLightTheme(),
-          darkTheme: buildDarkTheme(),
-          home: const HomeShell(),
-        ),
+      child: MaterialApp(
+        title: 'StreakForge',
+        debugShowCheckedModeBanner: false,
+        theme: buildLightTheme(),
+        home: const HomeShell(),
       ),
     );
   }

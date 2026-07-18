@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../models/models.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
+import '../widgets/sf_icons.dart';
 
 class MonthScreen extends StatefulWidget {
   const MonthScreen({super.key});
@@ -147,10 +148,10 @@ class _MonthScreenState extends State<MonthScreen> {
                                 ),
                           border: Border.all(
                             color: isToday
-                                ? SFColors.warning
+                                ? SFColors.ink
                                 : perfect
                                     ? SFColors.gold
-                                    : SFColors.border.withOpacity(0.5),
+                                    : SFColors.border,
                             width: isToday || perfect ? 1.6 : 1,
                           ),
                         ),
@@ -163,7 +164,7 @@ class _MonthScreenState extends State<MonthScreen> {
                                   fontSize: 12,
                                   fontWeight: FontWeight.w700,
                                   color: v > 0.55
-                                      ? Colors.black87
+                                      ? Colors.white
                                       : SFColors.textPrimary.withOpacity(
                                           isFuture ? 0.35 : 0.9),
                                 ),
@@ -172,10 +173,9 @@ class _MonthScreenState extends State<MonthScreen> {
                             if (perfect)
                               const Positioned(
                                 top: 2,
-                                right: 3,
-                                child: Text('★',
-                                    style: TextStyle(
-                                        fontSize: 8, color: SFColors.gold)),
+                                right: 2,
+                                child: Icon(Icons.star_rounded,
+                                    size: 9, color: SFColors.gold),
                               ),
                           ],
                         ),
@@ -265,8 +265,8 @@ class _MonthScreenState extends State<MonthScreen> {
                       final h = habits[i];
                       final done = app.stats.isDone(h.id, day);
                       return ListTile(
-                        leading: Text(h.emoji,
-                            style: const TextStyle(fontSize: 20)),
+                        leading: Icon(sfIcon(h.emoji),
+                            size: 22, color: Color(h.colorValue)),
                         title: Text(h.name,
                             style: const TextStyle(
                                 fontSize: 14, fontWeight: FontWeight.w600)),
@@ -275,7 +275,7 @@ class _MonthScreenState extends State<MonthScreen> {
                               ? Icons.check_circle_rounded
                               : Icons.radio_button_unchecked_rounded,
                           color: done
-                              ? SFColors.success
+                              ? SFColors.mintDeep
                               : SFColors.textSecondary.withOpacity(0.5),
                         ),
                         onTap: () async {

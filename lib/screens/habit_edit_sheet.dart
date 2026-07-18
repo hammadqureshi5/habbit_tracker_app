@@ -4,11 +4,7 @@ import 'package:provider/provider.dart';
 import '../models/models.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
-
-const _emojiChoices = [
-  '📚', '🌙', '📱', '🎮', '🕌', '🧢', '🙅', '💰', '💬', '✋',
-  '🏫', '💪', '🧘', '✅', '🏆', '💧', '🏃', '🍎', '📝', '🧠',
-];
+import '../widgets/sf_icons.dart';
 
 /// Opens the add/edit habit sheet. Pass [habit] to edit an existing one.
 Future<void> showHabitEditSheet(BuildContext context, {Habit? habit}) {
@@ -74,9 +70,50 @@ class _HabitEditSheetState extends State<_HabitEditSheet> {
             const SizedBox(height: 16),
             TextField(
               controller: _name,
-              decoration: _dec('Habit name'),
+              decoration: _dec('e.g. Morning Meditation'),
               textCapitalization: TextCapitalization.sentences,
             ),
+            if (!isEdit) ...[
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: const [
+                  ('💧', 'Drink Water'),
+                  ('📖', 'Read a Book'),
+                  ('💪', 'Workout'),
+                  ('🧘', 'Meditate'),
+                ]
+                    .map((p) => GestureDetector(
+                          onTap: () => setState(() {
+                            _name.text = p.$2;
+                            _emoji = p.$1;
+                          }),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 14, vertical: 8),
+                            decoration: BoxDecoration(
+                              color: SFColors.card,
+                              borderRadius: BorderRadius.circular(22),
+                              border: Border.all(color: SFColors.border),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(sfIcon(p.$1),
+                                    size: 14, color: SFColors.inkSoft),
+                                const SizedBox(width: 6),
+                                Text(p.$2,
+                                    style: const TextStyle(
+                                        fontSize: 12.5,
+                                        fontWeight: FontWeight.w700)),
+                              ],
+                            ),
+                          ),
+                        ))
+                    .toList(),
+              ),
+            ],
             const SizedBox(height: 12),
             TextField(
               controller: _subtitle,
@@ -90,8 +127,7 @@ class _HabitEditSheetState extends State<_HabitEditSheet> {
             Wrap(
               spacing: 8,
               runSpacing: 8,
-              children: _emojiChoices
-                  .where((e) => e.length <= 4)
+              children: sfIconChoices
                   .map((e) => GestureDetector(
                         onTap: () => setState(() => _emoji = e),
                         child: AnimatedContainer(
@@ -101,16 +137,18 @@ class _HabitEditSheetState extends State<_HabitEditSheet> {
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(12),
                             color: _emoji == e
-                                ? Color(_colorValue).withOpacity(0.25)
+                                ? Color(_colorValue).withOpacity(0.22)
                                 : SFColors.card,
                             border: Border.all(
                                 color: _emoji == e
                                     ? Color(_colorValue)
                                     : SFColors.border),
                           ),
-                          child: Center(
-                              child: Text(e,
-                                  style: const TextStyle(fontSize: 20))),
+                          child: Icon(sfIcon(e),
+                              size: 20,
+                              color: _emoji == e
+                                  ? Color(_colorValue)
+                                  : SFColors.textSecondary),
                         ),
                       ))
                   .toList(),
@@ -133,7 +171,7 @@ class _HabitEditSheetState extends State<_HabitEditSheet> {
                             color: c,
                             border: Border.all(
                               color: _colorValue == c.value
-                                  ? Colors.white
+                                  ? SFColors.ink
                                   : Colors.transparent,
                               width: 2.5,
                             ),
@@ -165,80 +203,127 @@ class _HabitEditSheetState extends State<_HabitEditSheet> {
               onSelectionChanged: (s) => setState(() => _type = s.first),
             ),
             const SizedBox(height: 14),
-            if (_type == HabitType.timeLimit)
-              Row(
-                children: [
-                  const Expanded(
-                      child: Text('Daily limit (minutes)',
-                          style: TextStyle(fontSize: 13.5))),
-                  IconButton(
-                      onPressed: () => setState(
-                          () => _goal = (_goal - 15).clamp(5, 600)),
-                      icon: const Icon(Icons.remove_circle_outline)),
-                  Text('$_goal',
-                      style: const TextStyle(
-                          fontWeight: FontWeight.w800, fontSize: 16)),
-                  IconButton(
-                      onPressed: () => setState(
-                          () => _goal = (_goal + 15).clamp(5, 600)),
-                      icon: const Icon(Icons.add_circle_outline)),
-                ],
-              ),
-            if (_type == HabitType.binary)
-              Row(
-                children: [
-                  const Expanded(
-                      child: Text('Times per day',
-                          style: TextStyle(fontSize: 13.5))),
-                  IconButton(
-                      onPressed: () => setState(
-                          () => _target = (_target - 1).clamp(1, 10)),
-                      icon: const Icon(Icons.remove_circle_outline)),
-                  Text('$_target',
-                      style: const TextStyle(
-                          fontWeight: FontWeight.w800, fontSize: 16)),
-                  IconButton(
-                      onPressed: () => setState(
-                          () => _target = (_target + 1).clamp(1, 10)),
-                      icon: const Icon(Icons.add_circle_outline)),
-                ],
-              ),
-            const SizedBox(height: 8),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.notifications_outlined,
-                  color: SFColors.info),
-              title: const Text('Daily reminder',
-                  style: TextStyle(fontSize: 14)),
-              subtitle: Text(
-                  _reminder == null
-                      ? 'Off'
-                      : _reminder!.format(context),
-                  style: const TextStyle(
-                      color: SFColors.textSecondary, fontSize: 12)),
-              trailing: _reminder == null
-                  ? const Icon(Icons.chevron_right_rounded)
-                  : IconButton(
-                      icon: const Icon(Icons.close_rounded,
-                          color: SFColors.danger),
-                      onPressed: () => setState(() => _reminder = null),
+            if (_type != HabitType.challenge) ...[
+              const Text('Goal',
+                  style:
+                      TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+              const SizedBox(height: 8),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                decoration: glassCard(context, radius: 16),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12),
+                        color: SFColors.cardElevated,
+                      ),
+                      child: Icon(
+                          _type == HabitType.timeLimit
+                              ? Icons.timer_outlined
+                              : Icons.adjust_rounded,
+                          color: SFColors.ink,
+                          size: 20),
                     ),
-              onTap: () async {
-                final t = await showTimePicker(
-                    context: context,
-                    initialTime:
-                        _reminder ?? const TimeOfDay(hour: 20, minute: 0));
-                if (t != null) setState(() => _reminder = t);
-              },
+                    const SizedBox(width: 12),
+                    Expanded(
+                        child: Text(
+                            _type == HabitType.timeLimit
+                                ? 'Daily limit (min)'
+                                : 'Times per day',
+                            style: const TextStyle(
+                                fontSize: 14, fontWeight: FontWeight.w800))),
+                    if (_type == HabitType.timeLimit) ...[
+                      IconButton(
+                          onPressed: () => setState(
+                              () => _goal = (_goal - 15).clamp(5, 600)),
+                          icon: const Icon(Icons.remove_circle_outline)),
+                      Text('$_goal',
+                          style: const TextStyle(
+                              fontWeight: FontWeight.w800, fontSize: 16)),
+                      IconButton(
+                          onPressed: () => setState(
+                              () => _goal = (_goal + 15).clamp(5, 600)),
+                          icon: const Icon(Icons.add_circle_outline)),
+                    ] else ...[
+                      IconButton(
+                          onPressed: () => setState(
+                              () => _target = (_target - 1).clamp(1, 10)),
+                          icon: const Icon(Icons.remove_circle_outline)),
+                      Text('$_target',
+                          style: const TextStyle(
+                              fontWeight: FontWeight.w800, fontSize: 16)),
+                      IconButton(
+                          onPressed: () => setState(
+                              () => _target = (_target + 1).clamp(1, 10)),
+                          icon: const Icon(Icons.add_circle_outline)),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+            const SizedBox(height: 10),
+            const Text('Reminder',
+                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+            const SizedBox(height: 8),
+            Container(
+              decoration: glassCard(context, radius: 16),
+              child: ListTile(
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16)),
+                leading: Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
+                    color: SFColors.cardElevated,
+                  ),
+                  child: const Icon(Icons.schedule_rounded,
+                      color: SFColors.ink, size: 20),
+                ),
+                title: const Text('Time',
+                    style:
+                        TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                        _reminder == null
+                            ? 'Off'
+                            : _reminder!.format(context),
+                        style: const TextStyle(
+                            color: SFColors.textSecondary, fontSize: 13)),
+                    if (_reminder == null)
+                      const Icon(Icons.chevron_right_rounded,
+                          color: SFColors.textSecondary)
+                    else
+                      IconButton(
+                        icon: const Icon(Icons.close_rounded,
+                            color: SFColors.danger, size: 20),
+                        onPressed: () => setState(() => _reminder = null),
+                      ),
+                  ],
+                ),
+                onTap: () async {
+                  final t = await showTimePicker(
+                      context: context,
+                      initialTime:
+                          _reminder ?? const TimeOfDay(hour: 20, minute: 0));
+                  if (t != null) setState(() => _reminder = t);
+                },
+              ),
             ),
             const SizedBox(height: 16),
             FilledButton(
               style: FilledButton.styleFrom(
-                backgroundColor: SFColors.success,
-                foregroundColor: Colors.black87,
+                backgroundColor: SFColors.ink,
+                foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16)),
+                    borderRadius: BorderRadius.circular(30)),
               ),
               onPressed: _save,
               child: Text(isEdit ? 'Save changes' : 'Create habit',

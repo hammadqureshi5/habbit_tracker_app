@@ -27,34 +27,20 @@ class SettingsScreen extends StatelessWidget {
                 style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
             const SizedBox(height: 16),
             _section(context, 'Appearance', [
-              RadioListTile<ThemeMode>(
-                value: ThemeMode.dark,
-                groupValue: settings.themeMode,
-                onChanged: (v) => settings.setThemeMode(v!),
-                title: const Text('Dark (recommended)',
-                    style: TextStyle(fontSize: 14)),
-                activeColor: SFColors.success,
-              ),
-              RadioListTile<ThemeMode>(
-                value: ThemeMode.light,
-                groupValue: settings.themeMode,
-                onChanged: (v) => settings.setThemeMode(v!),
-                title: const Text('Light', style: TextStyle(fontSize: 14)),
-                activeColor: SFColors.success,
-              ),
-              RadioListTile<ThemeMode>(
-                value: ThemeMode.system,
-                groupValue: settings.themeMode,
-                onChanged: (v) => settings.setThemeMode(v!),
-                title: const Text('System', style: TextStyle(fontSize: 14)),
-                activeColor: SFColors.success,
+              const ListTile(
+                leading: Icon(Icons.palette_outlined, color: SFColors.ink),
+                title: Text('Cozy Light', style: TextStyle(fontSize: 14)),
+                subtitle: Text(
+                    'White & black design with mint accents · Fraunces type',
+                    style: TextStyle(
+                        color: SFColors.textSecondary, fontSize: 11.5)),
               ),
             ]),
             const SizedBox(height: 14),
             _section(context, 'Notifications', [
               SwitchListTile(
                 value: settings.notificationsEnabled,
-                activeColor: SFColors.success,
+                activeColor: SFColors.ink,
                 title: const Text('Daily reminders',
                     style: TextStyle(fontSize: 14)),
                 subtitle: const Text(
@@ -98,7 +84,8 @@ class SettingsScreen extends StatelessWidget {
             const SizedBox(height: 14),
             _section(context, 'About', [
               const ListTile(
-                leading: Text('🔥', style: TextStyle(fontSize: 24)),
+                leading: Icon(Icons.local_fire_department_rounded,
+                    color: SFColors.streakFire, size: 26),
                 title: Text('StreakForge',
                     style: TextStyle(fontWeight: FontWeight.w800)),
                 subtitle: Text(

@@ -89,16 +89,16 @@ class NotificationService {
       String title;
       String body;
       if (h.id == 'seed_01') {
-        title = 'Bedtime soon 🌙';
+        title = 'Bedtime soon';
         body = 'Lights out at 11 PM — protect the streak.';
       } else if (h.id == 'seed_14') {
-        title = 'Did you make yourself feel proud today? 🏆';
+        title = 'Did you make yourself feel proud today?';
         body = 'One small win counts. Check it off.';
       } else if (h.isChallenge) {
-        title = '${h.emoji} ${h.name}';
+        title = h.name;
         body = 'Challenge day — keep going!';
       } else {
-        title = '${h.emoji} ${h.name}';
+        title = h.name;
         body = 'Time for your habit. Small steps, big streaks.';
       }
       await scheduleDaily(id, title, body, h.reminderMinutes!);

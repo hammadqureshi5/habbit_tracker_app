@@ -8,6 +8,7 @@ import '../theme.dart';
 import 'celebrations.dart';
 import 'common.dart';
 import 'confetti.dart';
+import 'sf_icons.dart';
 
 /// A single habit row on the Today screen: animated icon, name, streak,
 /// and a checkbox with progress ring. Fires confetti + haptics on check.
@@ -87,9 +88,17 @@ class _HabitCardState extends State<HabitCard>
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('${habit.emoji}  ${habit.name}',
-                    style: const TextStyle(
-                        fontSize: 18, fontWeight: FontWeight.w700)),
+                Row(
+                  children: [
+                    Icon(sfIcon(habit.emoji), size: 20, color: _color),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(habit.name,
+                          style: const TextStyle(
+                              fontSize: 18, fontWeight: FontWeight.w700)),
+                    ),
+                  ],
+                ),
                 const SizedBox(height: 4),
                 Text('Goal: stay under ${habit.goalValue} min',
                     style: const TextStyle(
@@ -195,41 +204,47 @@ class _HabitCardState extends State<HabitCard>
                     const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 child: Row(
                   children: [
-                    _EmojiBadge(emoji: habit.emoji, color: _color, done: done),
-                    const SizedBox(width: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          Row(
+                            children: [
+                              Icon(sfIcon(habit.emoji),
+                                  size: 16, color: _color),
+                              if (habit.reminderMinutes != null) ...[
+                                const SizedBox(width: 7),
+                                Text(
+                                  _fmtTime(habit.reminderMinutes!),
+                                  style: const TextStyle(
+                                      color: SFColors.textSecondary,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: 0.3),
+                                ),
+                              ],
+                              const Spacer(),
+                              StreakFlame(streak: streak),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
                           Text(
                             habit.name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 15.5,
-                              fontWeight: FontWeight.w700,
-                              decoration: done && !habit.isChallenge
-                                  ? TextDecoration.lineThrough
-                                  : null,
-                              decorationColor: SFColors.textSecondary,
-                            ),
+                            style: const TextStyle(
+                                fontSize: 15.5, fontWeight: FontWeight.w800),
                           ),
                           const SizedBox(height: 3),
-                          Row(
-                            children: [
-                              StreakFlame(streak: streak),
-                              const SizedBox(width: 8),
-                              Flexible(
-                                child: Text(
-                                  _subtitle(app),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                      color: SFColors.textSecondary,
-                                      fontSize: 12),
-                                ),
-                              ),
-                            ],
+                          Text(
+                            _subtitle(app),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                                color: done
+                                    ? SFColors.mintDeep
+                                    : SFColors.textSecondary,
+                                fontSize: 12),
                           ),
                           if (habit.isChallenge) ...[
                             const SizedBox(height: 6),
@@ -243,7 +258,7 @@ class _HabitCardState extends State<HabitCard>
                         ],
                       ),
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 12),
                     _CheckRing(
                       done: done,
                       progress: progress,
@@ -275,6 +290,15 @@ class _HabitCardState extends State<HabitCard>
     );
   }
 
+  static String _fmtTime(int minutesAfterMidnight) {
+    final h24 = minutesAfterMidnight ~/ 60;
+    final min = minutesAfterMidnight % 60;
+    var h = h24 % 12;
+    if (h == 0) h = 12;
+    return '${h.toString().padLeft(2, '0')}:${min.toString().padLeft(2, '0')} '
+        '${h24 < 12 ? 'am' : 'pm'}';
+  }
+
   String _subtitle(AppState app) {
     final habit = widget.habit;
     if (habit.isChallenge) {
@@ -303,9 +327,17 @@ class _HabitCardState extends State<HabitCard>
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('${habit.emoji}  ${habit.name}',
-                style:
-                    const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+            Row(
+              children: [
+                Icon(sfIcon(habit.emoji), size: 20, color: _color),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(habit.name,
+                      style: const TextStyle(
+                          fontSize: 18, fontWeight: FontWeight.w700)),
+                ),
+              ],
+            ),
             const SizedBox(height: 12),
             TextField(
               controller: controller,
@@ -339,37 +371,6 @@ class _HabitCardState extends State<HabitCard>
   }
 }
 
-class _EmojiBadge extends StatelessWidget {
-  final String emoji;
-  final Color color;
-  final bool done;
-
-  const _EmojiBadge(
-      {required this.emoji, required this.color, required this.done});
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 300),
-      width: 48,
-      height: 48,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            color.withOpacity(done ? 0.55 : 0.28),
-            color.withOpacity(done ? 0.25 : 0.10),
-          ],
-        ),
-        border: Border.all(color: color.withOpacity(done ? 0.8 : 0.35)),
-      ),
-      child: Center(child: Text(emoji, style: const TextStyle(fontSize: 22))),
-    );
-  }
-}
-
 class _CheckRing extends StatelessWidget {
   final bool done;
   final double progress;
@@ -389,7 +390,7 @@ class _CheckRing extends StatelessWidget {
       children: [
         ProgressRing(
           value: done ? 1 : progress,
-          color: done ? SFColors.success : color,
+          color: done ? SFColors.mintDeep : color,
           size: 42,
           stroke: 3.5,
           center: AnimatedSwitcher(
@@ -397,10 +398,15 @@ class _CheckRing extends StatelessWidget {
             transitionBuilder: (child, anim) =>
                 ScaleTransition(scale: anim, child: child),
             child: done
-                ? const Icon(Icons.check_rounded,
-                    key: ValueKey('done'),
-                    color: SFColors.success,
-                    size: 24)
+                ? Container(
+                    key: const ValueKey('done'),
+                    width: 28,
+                    height: 28,
+                    decoration: const BoxDecoration(
+                        shape: BoxShape.circle, color: SFColors.mintDeep),
+                    child: const Icon(Icons.check_rounded,
+                        color: Colors.white, size: 19),
+                  )
                 : Icon(Icons.circle_outlined,
                     key: const ValueKey('todo'),
                     color: color.withOpacity(0.35),
@@ -413,7 +419,7 @@ class _CheckRing extends StatelessWidget {
               style: TextStyle(
                   fontSize: 10.5,
                   fontWeight: FontWeight.w700,
-                  color: done ? SFColors.success : SFColors.textSecondary)),
+                  color: done ? SFColors.mintDeep : SFColors.textSecondary)),
         ],
       ],
     );

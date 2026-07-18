@@ -12,7 +12,7 @@ Future<void> showCelebration(BuildContext context, CelebrationEvent event) {
     case CelebrationEvent.perfectDay:
       return _show(
         context,
-        emoji: '🌟',
+        icon: Icons.star_rounded,
         title: 'Perfect Day!',
         message: 'Every single habit completed today. Unstoppable.',
         color: SFColors.gold,
@@ -21,7 +21,7 @@ Future<void> showCelebration(BuildContext context, CelebrationEvent event) {
     case CelebrationEvent.streak7:
       return _show(
         context,
-        emoji: '🔥',
+        icon: Icons.local_fire_department_rounded,
         title: '7-Day Streak!',
         message: 'One full week of consistency. This is how it starts.',
         color: SFColors.streakFire,
@@ -29,7 +29,7 @@ Future<void> showCelebration(BuildContext context, CelebrationEvent event) {
     case CelebrationEvent.streak30:
       return _show(
         context,
-        emoji: '⚡',
+        icon: Icons.bolt_rounded,
         title: '30-Day Streak!',
         message: 'A whole month. This is no longer luck — it\'s who you are.',
         color: SFColors.info,
@@ -38,7 +38,7 @@ Future<void> showCelebration(BuildContext context, CelebrationEvent event) {
     case CelebrationEvent.streak100:
       return _show(
         context,
-        emoji: '👑',
+        icon: Icons.workspace_premium_rounded,
         title: '100-DAY STREAK!',
         message: 'Legendary. Very few people ever get here.',
         color: SFColors.gold,
@@ -47,7 +47,7 @@ Future<void> showCelebration(BuildContext context, CelebrationEvent event) {
     case CelebrationEvent.challengeComplete:
       return _show(
         context,
-        emoji: '🏆',
+        icon: Icons.emoji_events_rounded,
         title: 'Challenge Complete!',
         message: '30 days conquered. You proved you could — because you did.',
         color: SFColors.gold,
@@ -58,7 +58,7 @@ Future<void> showCelebration(BuildContext context, CelebrationEvent event) {
 
 Future<void> _show(
   BuildContext context, {
-  required String emoji,
+  required IconData icon,
   required String title,
   required String message,
   required Color color,
@@ -78,7 +78,7 @@ Future<void> _show(
       );
     },
     pageBuilder: (context, _, __) => _CelebrationDialog(
-      emoji: emoji,
+      icon: icon,
       title: title,
       message: message,
       color: color,
@@ -88,14 +88,14 @@ Future<void> _show(
 }
 
 class _CelebrationDialog extends StatefulWidget {
-  final String emoji;
+  final IconData icon;
   final String title;
   final String message;
   final Color color;
   final bool fireworks;
 
   const _CelebrationDialog({
-    required this.emoji,
+    required this.icon,
     required this.title,
     required this.message,
     required this.color,
@@ -159,8 +159,19 @@ class _CelebrationDialogState extends State<_CelebrationDialog> {
                         curve: Curves.elasticOut,
                         builder: (context, v, child) =>
                             Transform.scale(scale: v, child: child),
-                        child: Text(widget.emoji,
-                            style: const TextStyle(fontSize: 64)),
+                        child: Container(
+                          width: 84,
+                          height: 84,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: widget.color.withOpacity(0.16),
+                            border: Border.all(
+                                color: widget.color.withOpacity(0.5),
+                                width: 1.6),
+                          ),
+                          child:
+                              Icon(widget.icon, size: 46, color: widget.color),
+                        ),
                       ),
                     ],
                   ),

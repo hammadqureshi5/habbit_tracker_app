@@ -7,6 +7,7 @@ import '../models/models.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/sf_icons.dart';
 
 class AnalyticsScreen extends StatelessWidget {
   const AnalyticsScreen({super.key});
@@ -18,7 +19,7 @@ class AnalyticsScreen extends StatelessWidget {
     final user = app.userStats;
     final today = dateOnly(DateTime.now());
 
-    // Daily completion % for the current month.
+    // Daily completion % for the current month (Trends card).
     final elapsed = today.day;
     final dailySpots = <FlSpot>[
       for (var i = 0; i < elapsed; i++)
@@ -34,88 +35,201 @@ class AnalyticsScreen extends StatelessWidget {
         : dailySpots.map((s) => s.y).reduce((a, b) => a + b) /
             (dailySpots.length * 100);
 
-    // Weekly averages, last 5 weeks (0 = this week).
-    final weekly = <double>[];
-    for (var w = 4; w >= 0; w--) {
-      final monday = DateTime(
-          today.year, today.month, today.day - (today.weekday - 1) - 7 * w);
-      var sum = 0.0;
-      var n = 0;
-      for (var d = 0; d < 7; d++) {
-        final day = DateTime(monday.year, monday.month, monday.day + d);
-        if (day.isAfter(today)) break;
-        sum += stats.completionRatio(day);
-        n++;
-      }
-      weekly.add(n == 0 ? 0 : sum / n * 100);
-    }
+    // This week's daily ratios (Weekly Progress card).
+    final monday = DateTime(
+        today.year, today.month, today.day - (today.weekday - 1));
+    final weekDays = List.generate(
+        7, (i) => DateTime(monday.year, monday.month, monday.day + i));
+    final weekVals = [
+      for (final d in weekDays)
+        d.isAfter(today) ? -1.0 : stats.completionRatio(d) * 100,
+    ];
 
-    // Top habits by 30-day consistency.
+    // Habit performance by 30-day consistency.
     final ranked = app.activeHabits
         .map((h) => (h, stats.consistency(h)))
         .toList()
       ..sort((a, b) => b.$2.compareTo(a.$2));
-
-    final weekColors = [
-      SFColors.info,
-      const Color(0xFFB180F0),
-      SFColors.warning,
-      SFColors.streakFire,
-      SFColors.success,
-    ];
 
     return Scaffold(
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
           children: [
-            const Text('Analytics',
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 14),
-            // ------------------------------------------------ stat cards
+            const Center(
+              child: Text('Statistics',
+                  style:
+                      TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+            ),
+            const SizedBox(height: 16),
+            // -------------------------------------------- completion rate
             Entrance(
-              child: Row(
-                children: [
-                  _StatCard(
-                      emoji: '🔥',
-                      label: 'Current streak',
-                      value: '${user.currentStreak}',
-                      color: SFColors.streakFire),
-                  const SizedBox(width: 10),
-                  _StatCard(
-                      emoji: '🏅',
-                      label: 'Best streak',
-                      value: '${user.bestStreak}',
-                      color: SFColors.gold),
-                ],
+              child: Container(
+                padding: const EdgeInsets.all(18),
+                decoration: glassCard(context),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('Completion Rate',
+                              style: TextStyle(
+                                  fontSize: 16, fontWeight: FontWeight.w800)),
+                          Text(DateFormat('MMMM').format(today),
+                              style: const TextStyle(
+                                  color: SFColors.textSecondary,
+                                  fontSize: 12)),
+                          const SizedBox(height: 8),
+                          Text('${(monthRatio * 100).round()}%',
+                              style: const TextStyle(
+                                  fontSize: 36, fontWeight: FontWeight.w900)),
+                        ],
+                      ),
+                    ),
+                    ProgressRing(
+                      value: monthRatio,
+                      color: SFColors.success,
+                      size: 86,
+                      stroke: 10,
+                    ),
+                  ],
+                ),
               ),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 16),
+            // -------------------------------------------- your progress
+            const Padding(
+              padding: EdgeInsets.only(bottom: 8),
+              child: Text('Your Progress',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+            ),
             Entrance(
               delayMs: 60,
               child: Row(
                 children: [
                   _StatCard(
-                      emoji: '✅',
-                      label: 'Completions',
-                      value: '${user.totalCompletions}',
-                      color: SFColors.success),
+                      icon: Icons.local_fire_department_rounded,
+                      iconColor: SFColors.streakFire,
+                      label: 'Current Streak',
+                      value: '${user.currentStreak} Days',
+                      mint: true),
                   const SizedBox(width: 10),
                   _StatCard(
-                      emoji: '🌟',
-                      label: 'Perfect days',
-                      value: '${user.perfectDays}',
-                      color: SFColors.info),
+                      icon: Icons.military_tech_rounded,
+                      iconColor: SFColors.gold,
+                      label: 'Longest Streak',
+                      value: '${user.bestStreak} Days'),
                 ],
               ),
             ),
-            const SizedBox(height: 18),
-            // ------------------------------------------------ line chart
+            const SizedBox(height: 10),
             Entrance(
               delayMs: 120,
+              child: Row(
+                children: [
+                  _StatCard(
+                      icon: Icons.task_alt_rounded,
+                      iconColor: SFColors.success,
+                      label: 'Completions',
+                      value: '${user.totalCompletions}'),
+                  const SizedBox(width: 10),
+                  _StatCard(
+                      icon: Icons.star_rounded,
+                      iconColor: SFColors.gold,
+                      label: 'Perfect Days',
+                      value: '${user.perfectDays}',
+                      mint: true),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            // -------------------------------------------- weekly progress
+            Entrance(
+              delayMs: 180,
               child: _ChartCard(
-                title: 'Daily completion — ${DateFormat('MMMM').format(today)}',
-                height: 200,
+                title: 'Weekly Progress',
+                trailing: 'This week',
+                height: 170,
+                child: BarChart(
+                  BarChartData(
+                    maxY: 100,
+                    gridData: const FlGridData(show: false),
+                    titlesData: FlTitlesData(
+                      topTitles: const AxisTitles(
+                          sideTitles: SideTitles(showTitles: false)),
+                      rightTitles: const AxisTitles(
+                          sideTitles: SideTitles(showTitles: false)),
+                      leftTitles: const AxisTitles(
+                          sideTitles: SideTitles(showTitles: false)),
+                      bottomTitles: AxisTitles(
+                        sideTitles: SideTitles(
+                          showTitles: true,
+                          getTitlesWidget: (v, meta) {
+                            const labels = [
+                              'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'
+                            ];
+                            final i = v.toInt();
+                            return Padding(
+                              padding: const EdgeInsets.only(top: 6),
+                              child: Text(
+                                  i >= 0 && i < labels.length
+                                      ? labels[i]
+                                      : '',
+                                  style: const TextStyle(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w600,
+                                      color: SFColors.textSecondary)),
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                    borderData: FlBorderData(show: false),
+                    barTouchData: BarTouchData(
+                      touchTooltipData: BarTouchTooltipData(
+                        getTooltipColor: (_) => SFColors.ink,
+                        getTooltipItem: (group, gi, rod, ri) =>
+                            BarTooltipItem(
+                          '${rod.toY.round()}%',
+                          const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                    ),
+                    barGroups: [
+                      for (var i = 0; i < weekVals.length; i++)
+                        BarChartGroupData(x: i, barRods: [
+                          BarChartRodData(
+                            toY: weekVals[i] < 0 ? 0 : weekVals[i],
+                            width: 16,
+                            borderRadius: BorderRadius.circular(8),
+                            color: weekVals[i] >= 50
+                                ? SFColors.success
+                                : SFColors.mint,
+                            backDrawRodData: BackgroundBarChartRodData(
+                              show: true,
+                              toY: 100,
+                              color: SFColors.background,
+                            ),
+                          ),
+                        ]),
+                    ],
+                  ),
+                  duration: const Duration(milliseconds: 900),
+                  curve: Curves.easeOutCubic,
+                ),
+              ),
+            ),
+            const SizedBox(height: 14),
+            // -------------------------------------------- trends
+            Entrance(
+              delayMs: 240,
+              child: _ChartCard(
+                title: 'Trends',
+                trailing: DateFormat('MMMM yyyy').format(today),
+                height: 180,
                 child: LineChart(
                   LineChartData(
                     minY: 0,
@@ -127,9 +241,9 @@ class AnalyticsScreen extends StatelessWidget {
                     gridData: FlGridData(
                       show: true,
                       drawVerticalLine: false,
-                      horizontalInterval: 25,
+                      horizontalInterval: 50,
                       getDrawingHorizontalLine: (v) => FlLine(
-                          color: SFColors.border.withOpacity(0.4),
+                          color: SFColors.border.withOpacity(0.7),
                           strokeWidth: 1),
                     ),
                     titlesData: FlTitlesData(
@@ -140,7 +254,7 @@ class AnalyticsScreen extends StatelessWidget {
                       leftTitles: AxisTitles(
                         sideTitles: SideTitles(
                           showTitles: true,
-                          interval: 25,
+                          interval: 50,
                           reservedSize: 34,
                           getTitlesWidget: (v, meta) => Text('${v.round()}%',
                               style: const TextStyle(
@@ -171,22 +285,23 @@ class AnalyticsScreen extends StatelessWidget {
                         isCurved: true,
                         curveSmoothness: 0.3,
                         preventCurveOverShooting: true,
-                        barWidth: 3,
-                        gradient: const LinearGradient(colors: [
-                          SFColors.info,
-                          SFColors.success,
-                        ]),
-                        dotData: const FlDotData(show: false),
+                        barWidth: 2.5,
+                        color: SFColors.ink,
+                        dotData: FlDotData(
+                          show: true,
+                          checkToShowDot: (spot, bar) =>
+                              spot.x % 7 == 1 || spot.x == elapsed.toDouble(),
+                          getDotPainter: (spot, pct, bar, i) =>
+                              FlDotCirclePainter(
+                            radius: 3.5,
+                            color: Colors.white,
+                            strokeWidth: 2,
+                            strokeColor: SFColors.ink,
+                          ),
+                        ),
                         belowBarData: BarAreaData(
                           show: true,
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              SFColors.success.withOpacity(0.25),
-                              SFColors.success.withOpacity(0.0),
-                            ],
-                          ),
+                          color: SFColors.ink.withOpacity(0.05),
                         ),
                       ),
                     ],
@@ -196,229 +311,69 @@ class AnalyticsScreen extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 14),
-            // ------------------------------------------------ bar chart
-            Entrance(
-              delayMs: 180,
-              child: _ChartCard(
-                title: 'Weekly comparison',
-                height: 190,
-                child: BarChart(
-                  BarChartData(
-                    maxY: 100,
-                    gridData: FlGridData(
-                      show: true,
-                      drawVerticalLine: false,
-                      horizontalInterval: 25,
-                      getDrawingHorizontalLine: (v) => FlLine(
-                          color: SFColors.border.withOpacity(0.4),
-                          strokeWidth: 1),
-                    ),
-                    titlesData: FlTitlesData(
-                      topTitles: const AxisTitles(
-                          sideTitles: SideTitles(showTitles: false)),
-                      rightTitles: const AxisTitles(
-                          sideTitles: SideTitles(showTitles: false)),
-                      leftTitles: AxisTitles(
-                        sideTitles: SideTitles(
-                          showTitles: true,
-                          interval: 25,
-                          reservedSize: 34,
-                          getTitlesWidget: (v, meta) => Text('${v.round()}%',
-                              style: const TextStyle(
-                                  fontSize: 10,
-                                  color: SFColors.textSecondary)),
-                        ),
-                      ),
-                      bottomTitles: AxisTitles(
-                        sideTitles: SideTitles(
-                          showTitles: true,
-                          getTitlesWidget: (v, meta) {
-                            final labels = [
-                              '4w ago', '3w ago', '2w ago', 'Last wk', 'This wk'
-                            ];
-                            final i = v.toInt();
-                            return Padding(
-                              padding: const EdgeInsets.only(top: 4),
-                              child: Text(
-                                  i >= 0 && i < labels.length ? labels[i] : '',
-                                  style: const TextStyle(
-                                      fontSize: 9.5,
-                                      color: SFColors.textSecondary)),
-                            );
-                          },
-                        ),
-                      ),
-                    ),
-                    borderData: FlBorderData(show: false),
-                    barTouchData: BarTouchData(
-                      touchTooltipData: BarTouchTooltipData(
-                        getTooltipColor: (_) => SFColors.cardElevated,
-                        getTooltipItem: (group, gi, rod, ri) =>
-                            BarTooltipItem(
-                          '${rod.toY.round()}%',
-                          const TextStyle(
-                              color: SFColors.textPrimary,
-                              fontWeight: FontWeight.w700),
-                        ),
-                      ),
-                    ),
-                    barGroups: [
-                      for (var i = 0; i < weekly.length; i++)
-                        BarChartGroupData(x: i, barRods: [
-                          BarChartRodData(
-                            toY: weekly[i],
-                            width: 22,
-                            borderRadius: const BorderRadius.vertical(
-                                top: Radius.circular(7)),
-                            gradient: LinearGradient(
-                              begin: Alignment.bottomCenter,
-                              end: Alignment.topCenter,
-                              colors: [
-                                weekColors[i].withOpacity(0.55),
-                                weekColors[i],
-                              ],
-                            ),
+            const SizedBox(height: 16),
+            // -------------------------------------------- habit performance
+            const Padding(
+              padding: EdgeInsets.only(bottom: 8),
+              child: Text('Habit Performance',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+            ),
+            ...List.generate(
+              ranked.length.clamp(0, 8),
+              (i) {
+                final (habit, score) = ranked[i];
+                final color = Color(habit.colorValue);
+                return Entrance(
+                  delayMs: 280 + 40 * i,
+                  child: Container(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 14, vertical: 12),
+                    decoration: glassCard(context),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 42,
+                          height: 42,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(13),
+                            color: color.withOpacity(0.22),
                           ),
-                        ]),
-                    ],
+                          child: Icon(sfIcon(habit.emoji),
+                              size: 20, color: color),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(habit.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w800)),
+                              const SizedBox(height: 2),
+                              Text('${(score * 100).round()}% Complete',
+                                  style: const TextStyle(
+                                      fontSize: 11.5,
+                                      color: SFColors.textSecondary)),
+                            ],
+                          ),
+                        ),
+                        SizedBox(
+                          width: 60,
+                          child: LiquidBar(
+                              value: score, color: color, height: 6),
+                        ),
+                        const SizedBox(width: 6),
+                        const Icon(Icons.chevron_right_rounded,
+                            color: SFColors.textSecondary, size: 20),
+                      ],
+                    ),
                   ),
-                  duration: const Duration(milliseconds: 900),
-                  curve: Curves.easeOutCubic,
-                ),
-              ),
-            ),
-            const SizedBox(height: 14),
-            // ------------------------------------------------ donut
-            Entrance(
-              delayMs: 240,
-              child: _ChartCard(
-                title: 'This month overall',
-                height: 200,
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          TweenAnimationBuilder<double>(
-                            tween: Tween(begin: 0, end: monthRatio),
-                            duration: const Duration(milliseconds: 1100),
-                            curve: Curves.easeOutCubic,
-                            builder: (context, v, _) => PieChart(
-                              PieChartData(
-                                startDegreeOffset: -90,
-                                sectionsSpace: 0,
-                                centerSpaceRadius: 52,
-                                sections: [
-                                  PieChartSectionData(
-                                    value: (v * 100).clamp(0.001, 100),
-                                    color: SFColors.success,
-                                    radius: 20,
-                                    showTitle: false,
-                                  ),
-                                  PieChartSectionData(
-                                    value: (100 - v * 100).clamp(0.001, 100),
-                                    color:
-                                        SFColors.cardElevated.withOpacity(0.5),
-                                    radius: 16,
-                                    showTitle: false,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text('${(monthRatio * 100).round()}%',
-                                  style: const TextStyle(
-                                      fontSize: 26,
-                                      fontWeight: FontWeight.w800,
-                                      color: SFColors.success)),
-                              const Text('completed',
-                                  style: TextStyle(
-                                      fontSize: 11,
-                                      color: SFColors.textSecondary)),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 14),
-            // ------------------------------------------------ top habits
-            Entrance(
-              delayMs: 300,
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-                decoration: glassCard(context),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('Top habits · 30 days',
-                        style: TextStyle(
-                            fontSize: 15, fontWeight: FontWeight.w800)),
-                    const SizedBox(height: 8),
-                    ...List.generate(
-                      ranked.length.clamp(0, 8),
-                      (i) {
-                        final (habit, score) = ranked[i];
-                        final medal = switch (i) {
-                          0 => '🥇',
-                          1 => '🥈',
-                          2 => '🥉',
-                          _ => '  ${i + 1}.',
-                        };
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 7),
-                          child: Row(
-                            children: [
-                              SizedBox(
-                                  width: 34,
-                                  child: Text(medal,
-                                      style: const TextStyle(fontSize: 16))),
-                              Text(habit.emoji,
-                                  style: const TextStyle(fontSize: 15)),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(habit.name,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                        fontSize: 13.5,
-                                        fontWeight: FontWeight.w600)),
-                              ),
-                              SizedBox(
-                                width: 70,
-                                child: LiquidBar(
-                                    value: score,
-                                    color: Color(habit.colorValue),
-                                    height: 6),
-                              ),
-                              SizedBox(
-                                width: 44,
-                                child: Text(
-                                  '${(score * 100).round()}%',
-                                  textAlign: TextAlign.right,
-                                  style: TextStyle(
-                                      fontSize: 12.5,
-                                      fontWeight: FontWeight.w800,
-                                      color: Color(habit.colorValue)),
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 4),
-                  ],
-                ),
-              ),
+                );
+              },
             ),
           ],
         ),
@@ -428,44 +383,39 @@ class AnalyticsScreen extends StatelessWidget {
 }
 
 class _StatCard extends StatelessWidget {
-  final String emoji;
+  final IconData icon;
+  final Color iconColor;
   final String label;
   final String value;
-  final Color color;
+  final bool mint;
 
   const _StatCard(
-      {required this.emoji,
+      {required this.icon,
+      required this.iconColor,
       required this.label,
       required this.value,
-      required this.color});
+      this.mint = false});
 
   @override
   Widget build(BuildContext context) {
     return Expanded(
       child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: glassCard(context, tint: color),
-        child: Row(
+        padding: const EdgeInsets.all(16),
+        decoration: glassCard(context, elevated: mint),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(emoji, style: const TextStyle(fontSize: 22)),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(value,
-                      style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w800,
-                          color: color)),
-                  Text(label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          fontSize: 11, color: SFColors.textSecondary)),
-                ],
-              ),
-            ),
+            Icon(icon, size: 24, color: iconColor),
+            const SizedBox(height: 10),
+            Text(label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                    fontSize: 11.5, color: SFColors.textSecondary)),
+            const SizedBox(height: 2),
+            Text(value,
+                style: const TextStyle(
+                    fontSize: 21, fontWeight: FontWeight.w900)),
           ],
         ),
       ),
@@ -475,11 +425,15 @@ class _StatCard extends StatelessWidget {
 
 class _ChartCard extends StatelessWidget {
   final String title;
+  final String? trailing;
   final double height;
   final Widget child;
 
   const _ChartCard(
-      {required this.title, required this.height, required this.child});
+      {required this.title,
+      this.trailing,
+      required this.height,
+      required this.child});
 
   @override
   Widget build(BuildContext context) {
@@ -489,9 +443,19 @@ class _ChartCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title,
-              style:
-                  const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+          Row(
+            children: [
+              Expanded(
+                child: Text(title,
+                    style: const TextStyle(
+                        fontSize: 15, fontWeight: FontWeight.w800)),
+              ),
+              if (trailing != null)
+                Text(trailing!,
+                    style: const TextStyle(
+                        fontSize: 11.5, color: SFColors.textSecondary)),
+            ],
+          ),
           const SizedBox(height: 16),
           SizedBox(height: height, child: child),
         ],

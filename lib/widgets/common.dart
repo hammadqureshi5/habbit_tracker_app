@@ -200,7 +200,11 @@ class StreakFlame extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text('🔥', style: TextStyle(fontSize: fontSize + 1)),
+        Icon(Icons.local_fire_department_rounded,
+            size: fontSize + 4,
+            color: active
+                ? SFColors.streakFire
+                : SFColors.textSecondary.withOpacity(0.6)),
         const SizedBox(width: 3),
         Text(
           '$streak',

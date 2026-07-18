@@ -9,7 +9,8 @@
 - **Month** — GitHub-style contribution heatmap, perfect-day ★ markers, tap a day for a detail sheet with toggles, swipe between months.
 - **Analytics** — animated line chart (daily %), weekly comparison bars, monthly donut, top habits ranked with 🥇🥈🥉, stat cards (current/best streak, completions, perfect days).
 - **Habits** — reorder by drag, add/edit/archive/delete, three types: *Do it* (binary, incl. ×N per day like Pray 5 times), *Limit* (time budgets like Instagram 30 min with warning zone), *30-day challenge* (with progress bar and completion fireworks).
-- **Settings** — Dark/Light/System theme, reminder master switch, JSON/CSV export, JSON import, about.
+- **Settings** — reminder master switch, JSON/CSV export, JSON import, about.
+- **Design** — "Cozy Light" theme: warm off-white background, black CTAs and active states, mint completion accents, Fraunces serif typography (bundled offline).
 - **Celebrations** — confetti on every check, elastic milestone popups at 7/30/100-day streaks, Perfect Day badge, challenge-complete fireworks.
 - **Local notifications** — per-habit daily reminders, bedtime reminder at 10:45 PM, "Did you make yourself feel proud today?" prompt at 9 PM.
 
